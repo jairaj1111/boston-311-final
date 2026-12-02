@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who Files Boston 311?</title>
-<meta name="description" content="City workers filed most of Boston's 2024 311 requests. A survey of Northeastern students living nearby found most had never heard of the service.">
+<title>Boston 311 Analysis</title>
+<meta name="description" content="City workers filed more than half of Boston's 2024 311 requests. Most of the 10 Northeastern students surveyed had never heard of the service.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -30,82 +30,54 @@ a{color:var(--violet);text-underline-offset:3px;text-decoration-thickness:1px}
 .label{font-size:.75rem;font-weight:500;color:var(--muted)}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-/* hero */
-.stage{background:var(--grad);padding:56px 32px 72px}
-.frame{max-width:1180px;margin:0 auto;background:var(--frame);border-radius:28px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(40,10,60,.45)}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 24px}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 .8rem 'Inter Tight',sans-serif;letter-spacing:-.02em;text-decoration:none}
-.navlinks{display:flex;gap:28px;list-style:none}
-.navlinks a{color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:500}
-.navlinks a:hover{color:var(--violet)}
-.navicons{display:flex;gap:8px}
-.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:.9rem}
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center;padding:40px 48px 56px}
-h1{font-family:'Inter Tight','Inter',sans-serif;font-weight:500;font-size:clamp(2.3rem,4.6vw,3.7rem);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
-.dek{font-size:1rem;color:var(--lede);line-height:1.6;margin-top:22px;max-width:46ch;text-wrap:pretty}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:12px 18px;font-size:.88rem;font-weight:500;text-decoration:none;min-height:44px}
-.btn-primary{background:linear-gradient(100deg,#7a3ff2,#c4628f 70%,#ef8a4f);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px rgba(196,98,143,.25)}
-.btn-primary .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-size:.7rem}
-.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:22px;font-size:.75rem;color:var(--lede)}
-.meta span::before{content:"•";color:var(--faint);margin-right:6px}
-
-/* floating composition */
-.collage{position:relative;height:460px}
-.float{position:absolute;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
-.f-phone{left:50%;top:0;transform:translateX(-50%);width:250px;background:var(--ink);color:#fff;border-radius:26px;padding:20px 18px 18px}
-.f-phone .t{font:500 1rem/1.25 'Inter Tight',sans-serif;letter-spacing:-.01em}
-.f-phone .s{font-size:.7rem;color:#a9a9b6;margin-top:4px}
-.split{display:flex;height:96px;gap:4px;margin:18px 0 10px;align-items:flex-end}
-.split div{border-radius:8px 8px 4px 4px}
-.split .emp{background:#3a3a46;flex:52.5}
-.split .res{background:var(--grad);flex:47.5}
-.splitlab{display:flex;justify-content:space-between;font-size:.72rem;color:#d7d7e0}
-.splitlab b{display:block;font:600 1.3rem 'Inter Tight',sans-serif;color:#fff;letter-spacing:-.02em}
-.chans{margin-top:14px;padding-top:12px;border-top:1px solid #2a2a34;display:grid;gap:6px;font-size:.7rem;color:#c9c9d4}
-.chans div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px}
-.chans i{display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,#7a3ff2,#ef8a4f)}
-.chans span:last-child{text-align:right;color:#fff}
-.f-quote{left:2%;top:362px;width:240px;z-index:2}
-.f-quote .chip{display:inline-flex;gap:6px;align-items:center;font-size:.65rem;font-weight:600}
-.chip .k{background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px}
-.chip .v{background:linear-gradient(100deg,#7a3ff2,#c4628f);color:#fff;border-radius:6px;padding:2px 7px}
-.f-quote p{font-size:.92rem;font-weight:500;line-height:1.35;margin-top:8px;letter-spacing:-.01em}
-.f-stat{width:150px;padding:12px 14px}
-.f-stat .n{font:600 1.5rem/1.1 'Inter Tight',sans-serif;letter-spacing:-.03em}
-.f-stat .c{font-size:.68rem;color:var(--muted);line-height:1.35;margin-top:4px}
-.f-a{left:0;top:40px;z-index:2}
-.f-b{right:0;top:70px;z-index:2}
-.f-c{right:2%;top:300px;z-index:2}
-.rating{position:absolute;right:16%;top:-14px;background:#fff;border-radius:10px;padding:6px 10px;font-size:.62rem;box-shadow:var(--shadow);display:flex;gap:6px;align-items:center;z-index:3}
-.rating .g{width:16px;height:16px;border-radius:50%;background:var(--grad)}
-.connector{position:absolute;left:12%;top:128px;width:60px;height:200px;border-left:1.5px solid #e3c9d6;border-bottom:1.5px solid #e3c9d6;border-bottom-left-radius:40px}
-.connector::after{content:"";position:absolute;left:-7px;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px rgba(196,98,143,.2)}
-.strip{background:#fff;padding:22px 24px 26px;text-align:center}
-.strip .promo{font-size:.82rem;color:var(--ink)}
-.strip .promo b{font-weight:600}
-.strip .promo a{margin-left:10px;font-weight:500}
-.sources{display:flex;justify-content:space-around;flex-wrap:wrap;gap:16px 28px;margin-top:20px;font:600 .95rem 'Inter Tight',sans-serif;letter-spacing:-.01em;color:var(--ink)}
-.sources span{display:inline-flex;align-items:center;gap:8px}
-.sources i{width:20px;height:20px;border-radius:6px;background:var(--ink);display:inline-block}
-.sources span:nth-child(2) i{border-radius:50%}
-.sources span:nth-child(3) i{border-radius:2px 10px}
-.sources span:nth-child(4) i{border-radius:10px 2px}
-@media (max-width:900px){
-  .hero{grid-template-columns:1fr;padding:24px 24px 40px}
-  .navlinks{display:none}
-  .collage{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .float,.f-phone{position:static;transform:none;width:auto}
-  .f-phone{grid-column:1/-1}
-  .f-quote,.f-a{grid-column:1/-1}
-  .rating,.connector{display:none}
-}
-@media (max-width:600px){
-  .stage{padding:16px 10px 28px}
-  .frame{border-radius:22px}
-  .hero{padding:12px 16px 32px}
-}
+/* dashboard header */
+.dash{background:#f6f5f8;border-bottom:1px solid var(--line)}
+.dash::before{content:"";display:block;height:4px;background:var(--grad)}
+.dash-in{max-width:1180px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;white-space:nowrap}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 .72rem 'Inter Tight',sans-serif}
+.tabs{display:flex;gap:4px;list-style:none;flex-wrap:wrap}
+.tabs a{display:block;color:var(--lede);text-decoration:none;font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:8px}
+.tabs a:hover{background:#ebe8ef;color:var(--ink)}
+.tabs a.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.updated{font-size:.75rem;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.updated i{width:8px;height:8px;border-radius:50%;background:#18a058;display:inline-block}
+.head{padding:36px 0 18px;max-width:880px}
+.kicker{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--violet)}
+h1{font-family:'Inter Tight','Inter',sans-serif;font-weight:600;font-size:clamp(1.9rem,3.8vw,2.9rem);line-height:1.1;letter-spacing:-.03em;margin-top:10px;text-wrap:balance}
+.dek{font-size:1.02rem;color:var(--lede);line-height:1.6;margin-top:14px;max-width:70ch;text-wrap:pretty}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.filters span{font-size:.75rem;color:var(--lede);background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.filters b{font-weight:600;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{font-size:.75rem;color:var(--muted);font-weight:500}
+.kpi .v{font:600 1.85rem/1.15 'Inter Tight',sans-serif;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:.74rem;color:var(--lede);margin-top:4px;line-height:1.4}
+.kpi .d b{font-weight:600}
+.neg{color:#c0392b}
+.meter{height:6px;background:#eeeaf1;border-radius:4px;margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--city)}
+.panels{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin:12px 0 28px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:.85rem;font-weight:600;letter-spacing:0;font-family:'Inter',sans-serif}
+.panel .ps{font-size:.74rem;color:var(--muted);margin-top:2px}
+.stack{display:flex;height:28px;border-radius:6px;overflow:hidden;margin-top:14px;gap:2px}
+.stack div{height:100%}
+.slegend{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:6px 18px;margin-top:10px;font-size:.75rem;color:var(--lede)}
+.slegend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.slegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.slegend b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.mini{display:grid;gap:7px;margin-top:12px}
+.mini div{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:10px;font-size:.75rem;color:var(--lede)}
+.mini .t{height:8px;background:#eeeaf1;border-radius:4px;overflow:hidden}
+.mini .t i{display:block;height:100%;background:var(--survey);border-radius:4px}
+.mini b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.sources-line{font-size:.75rem;color:var(--muted);padding:12px 0 16px;border-top:1px solid var(--line)}
+.sources-line a{color:var(--lede)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}.tabs{display:none}}
+@media (max-width:600px){.dash-in{padding:0 16px}.head{padding-top:24px}.kpi .v{font-size:1.5rem}.slegend{grid-template-columns:repeat(2,auto)}.mini div{grid-template-columns:120px 1fr 32px}.updated{display:none}}
 
 /* article */
 .byline{max-width:720px;margin:48px auto 0;padding:0 16px;display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted)}
@@ -166,51 +138,52 @@ footer{margin-top:3rem;padding:1.5rem 0 3rem;font-size:.8rem;color:var(--muted);
 </style>
 </head>
 <body>
-<div class="stage">
- <div class="frame">
+<header class="dash">
+ <div class="dash-in">
   <div class="topbar">
-    <a class="logo" href="#" aria-label="Boston 311 story, top">311</a>
-    <ul class="navlinks">
-      <li><a href="#story">Story</a></li><li><a href="#fig1">Map</a></li><li><a href="#fig2">Who reports</a></li><li><a href="#fig3">Survey</a></li><li><a href="#methods">Methods</a></li>
+    <a class="brand" href="#"><span class="logo">311</span>Boston 311 Analysis</a>
+    <ul class="tabs">
+      <li><a class="on" href="#">Overview</a></li><li><a href="#fig1">Map</a></li><li><a href="#fig2">Ranking</a></li><li><a href="#fig3">Survey</a></li><li><a href="#methods">Methods</a></li>
     </ul>
-    <div class="navicons"><a class="iconbtn" href="#methods" aria-label="Methods and data">↓</a><a class="iconbtn" href="https://data.boston.gov/dataset/311-service-requests" aria-label="Open the dataset">↗</a></div>
+    <span class="updated"><i></i>Data pulled Dec. 2, 2026</span>
   </div>
-  <header class="hero">
-    <div>
-      <h1><span class="grad-text">Boston’s 311</span> runs on city workers. Students next door barely know it exists.</h1>
-      <p class="dek">City employees, not residents, filed more than half of Boston’s 306,756 service requests in 2024. In a survey of Northeastern students who live nearby, seven in 10 had never heard of 311, and half thought it was for emergencies.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#story"><span class="dot">→</span>Read the story</a>
-        <a class="btn btn-ghost" href="#fig1">Explore the map</a>
-      </div>
-      <div class="meta"><span>2024 city data</span><span>Original survey, n=10</span><span>3 interactive graphics</span></div>
+  <div class="head">
+    <div class="kicker">Data story · 306,756 service requests + original survey</div>
+    <h1>Boston’s 311 Runs on City Workers. Most Students We Asked Had Never Heard of It.</h1>
+    <p class="dek">City employees, not residents, filed more than half of Boston’s 306,756 service requests in 2024. In a survey of 10 Northeastern students who live nearby, seven had never heard of 311, and half thought it was for emergencies.</p>
+    <div class="filters" aria-label="Data scope">
+      <span><b>Period</b> Jan. 1 – Dec. 31, 2024</span><span><b>Unit</b> service requests</span><span><b>Geography</b> 17 neighborhoods · 25 ZIP codes</span><span><b>Survey</b> n=10 · Nov. 28 – Dec. 2, 2026</span>
     </div>
-    <div class="collage" aria-label="Key numbers">
-      <div class="rating"><i class="g"></i><b>306,756</b> requests · 2024</div>
-      <div class="float f-stat f-a"><div class="n grad-text">3 of 10</div><div class="c">surveyed students had heard of 311</div></div>
-      <div class="connector" aria-hidden="true"></div>
-      <div class="float f-phone">
-        <div class="t">Who filed Boston’s<br>311 requests</div>
-        <div class="s">Share of all 2024 requests</div>
-        <div class="split" aria-hidden="true"><div class="emp" style="height:100%"></div><div class="res" style="height:90%"></div></div>
-        <div class="splitlab"><span><b>52.5%</b>City employees</span><span style="text-align:right"><b>47.5%</b>Residents</span></div>
-        <div class="chans">
-          <div><span>App</span><i style="width:55%"></i><span>54.8%</span></div>
-          <div><span>Phone</span><i style="width:37%"></i><span>37.4%</span></div>
-          <div><span>Website</span><i style="width:8%"></i><span>7.8%</span></div>
-        </div>
-      </div>
-      <div class="float f-quote"><span class="chip"><span class="k">Survey</span><span class="v">5 of 10</span></span><p>thought 311 was the number for emergencies.</p></div>
-      <div class="float f-stat f-b"><div class="n">−9.9 pts</div><div class="c">Mission Hill’s resident-filed share vs. the city</div></div>
-      <div class="float f-stat f-c"><div class="n">50%</div><div class="c">would likely use 311 next time</div></div>
-    </div>
-  </header>
-  <div class="strip">
-    <p class="promo"><b>Built from two datasets:</b> Boston’s full 2024 311 records and an original student survey <a href="#methods">See methods →</a></p>
-    <div class="sources"><span><i></i>Analyze Boston</span><span><i></i>BOS:311</span><span><i></i>Qualtrics survey</span><span><i></i>Northeastern</span><span><i></i>JRNL 3700</span></div>
   </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Total requests, 2024</div><div class="v">306,756</div><div class="d">All channels, all request types</div></div>
+    <div class="kpi"><div class="k">Filed by city employees</div><div class="v">52.5%</div><div class="d"><b>49.1%</b> with parking enforcement excluded</div><div class="meter"><i style="width:52.5%;background:#3a3a46"></i></div></div>
+    <div class="kpi"><div class="k">Resident share, Mission Hill</div><div class="v">37.6%</div><div class="d"><b class="neg">−9.9 pts</b> vs. citywide 47.5% · 3rd lowest of 17</div><div class="meter"><i style="width:37.6%"></i></div></div>
+    <div class="kpi"><div class="k">Students who had heard of 311</div><div class="v">3 of 10</div><div class="d"><b>5 of 10</b> thought it was for emergencies</div><div class="meter"><i style="width:30%;background:var(--survey)"></i></div></div>
+  </div>
+  <div class="panels">
+    <div class="panel">
+      <h2>Who filed Boston’s 311 requests</h2>
+      <p class="ps">Share of all 306,756 requests by channel, 2024</p>
+      <div class="stack" role="img" aria-label="City employees 52.5%, app 26.0%, phone 17.8%, website 3.7%">
+        <div style="flex:52.5;background:#3a3a46"></div><div style="flex:26.0;background:var(--city)"></div><div style="flex:17.8;background:#a98bf5"></div><div style="flex:3.7;background:#d6c8fb"></div>
+      </div>
+      <div class="slegend"><span><i style="background:#3a3a46"></i>City employees <b>52.5%</b></span><span><i style="background:var(--city)"></i>App <b>26.0%</b></span><span><i style="background:#a98bf5"></i>Phone <b>17.8%</b></span><span><i style="background:#d6c8fb"></i>Website <b>3.7%</b></span></div>
+    </div>
+    <div class="panel">
+      <h2>Survey: from awareness to use</h2>
+      <p class="ps">Percent of 10 respondents</p>
+      <div class="mini">
+        <div><span>Heard of 311</span><span class="t"><i style="width:30%"></i></span><b>30%</b></div>
+        <div><span>Knows its purpose</span><span class="t"><i style="width:20%"></i></span><b>20%</b></div>
+        <div><span>Has reported a problem</span><span class="t"><i style="width:20%"></i></span><b>20%</b></div>
+        <div><span>Likely to use it next time</span><span class="t"><i style="width:50%;background:var(--city)"></i></span><b>50%</b></div>
+      </div>
+    </div>
+  </div>
+  <p class="sources-line">Sources: City of Boston, <a href="https://data.boston.gov/dataset/311-service-requests">311 Service Requests – 2024</a> (Analyze Boston); original Qualtrics survey of Northeastern students. Full calculations in <a href="#methods">Methods</a>.</p>
  </div>
-</div>
+</header>
 
 <div class="byline"><span class="avatar">JN</span><span><b>Jairaj Singh Narang</b>Northeastern University · December 2026</span></div>
 
@@ -218,7 +191,7 @@ footer{margin-top:3rem;padding:1.5rem 0 3rem;font-size:.8rem;color:var(--muted);
 <article id="story">
 <p class="lede">When trash piles up behind a Mission Hill triple-decker or a pothole opens on Huntington Avenue, Boston has a number for that. Dial 311, open the BOS:311 app or fill out a form online, and the request lands in the city’s queue. But when I asked 10 Northeastern students who live in Mission Hill, Fenway, Roxbury and the South End about it, only three had heard of 311. Five thought it was for emergencies.</p>
 
-<p>That gap matters because 311 is how the city learns about broken streetlights, missed trash pickups and graffiti. The city’s own records show it is learning much of that from itself. Of the 306,756 service requests Boston logged in 2024, 52.5% were filed by city employees, including parking enforcement officers, inspectors and public works crews, through internal channels. Residents filed the other 47.5%.</p>
+<p>That gap matters because 311 is how the city learns about broken streetlights, missed trash pickups and graffiti. The city’s own records show it is learning much of that from itself. Of the 306,756 service requests Boston logged in 2024, 52.5% were filed by city employees, including parking enforcement officers, inspectors and public works crews, through internal channels. Residents filed the other 47.5%. Parking tickets don’t explain the gap: setting aside the 63,112 parking-enforcement requests, most of them filed by officers, employees still filed 49.1% of what remains.</p>
 
 <h2>Where the reports come from</h2>
 <p>The map below shows every Boston ZIP code with at least 500 requests in 2024. Sorted by total volume, South Boston’s 02127 leads with 22,240 requests. But only about a third of those came from residents. Switch the map to show resident-filed requests only, and the leader changes: Dorchester’s 02124, where residents filed 9,719 requests, 59% of the ZIP’s total.</p>
@@ -314,7 +287,7 @@ footer{margin-top:3rem;padding:1.5rem 0 3rem;font-size:.8rem;color:var(--muted);
     <li><b>Map:</b> 63,967 requests (20.9%) had no valid Boston ZIP code and are excluded. I placed each ZIP’s circle at the median latitude and longitude of its requests, dropping the city’s default City Hall coordinates, and kept the 25 ZIP codes with at least 500 requests (242,599 requests).</li>
   </ul>
   <h3>Calculations</h3>
-  <p><b>Resident share</b> = resident-filed requests ÷ all requests in that neighborhood. <b>Difference</b> = neighborhood share − citywide share (47.45%), in percentage points. Example: Mission Hill had 1,999 resident-filed requests out of 5,317, or 37.6%, which is 9.9 points below the city. <b>Channel share</b> = each resident channel ÷ all 145,566 resident-filed requests. <b>Type share</b> = each type group ÷ resident-filed requests. No significance testing was done.</p>
+  <p><b>Resident share</b> = resident-filed requests ÷ all requests in that neighborhood. <b>Difference</b> = neighborhood share − citywide share (47.45%), in percentage points. Example: Mission Hill had 1,999 resident-filed requests out of 5,317, or 37.6%, which is 9.9 points below the city. <b>Parking check</b> = the employee share recalculated without the 63,112 requests typed “Parking Enforcement” (41,641 of them employee-generated): 119,549 ÷ 243,644 = 49.1%. <b>Channel share</b> = each resident channel ÷ all 145,566 resident-filed requests. <b>Type share</b> = each type group ÷ resident-filed requests. No significance testing was done.</p>
   <h3>Original survey</h3>
   <p>I built an 11-question anonymous Qualtrics survey (about 3 minutes) and shared the link with friends, roommates and classmates who live in Boston neighborhoods, through group chats and direct messages. It was open Nov. 28 – Dec. 2, 2026, and received 10 completed responses, all of which are included. Respondents live in Mission Hill (5), Fenway/Kenmore (2), Roxbury (2) and the South End (1); eight have lived there a year or more. I removed Qualtrics metadata (IP-derived fields, timestamps and response IDs) and assigned IDs R01–R10. Survey percentages use all 10 respondents unless a group is named. For channels and request types, I counted only respondents who named one (five each); question 8 allowed several answers, so type shares are a share of the nine total selections.</p>
   <p><b>Inconsistent answers:</b> I kept all answers as given. Two respondents said they had not heard of 311 but had reported through it; three who said they had not reported still chose a channel or experience. I used question 6 (“Have you ever reported a problem…?”) as the measure of use, so the “has reported” figure (2 of 10) is conservative; counting every respondent who described a channel and an experience would raise it to 4.</p>
