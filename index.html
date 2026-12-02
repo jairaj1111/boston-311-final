@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Files Boston 311?</title>
+<meta name="description" content="City workers filed most of Boston's 2024 311 requests. A survey of Northeastern students living nearby found most had never heard of the service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#ffffff;--frame:#fcf1ee;--ink:#0d0d12;--lede:#3b3b46;--muted:#6b6b78;--faint:#9a9aa6;
+  --line:#ece6ea;--grid:#efeaee;--card:#ffffff;
+  --violet:#7a3ff2;--rose:#c4628f;--peach:#ef8a4f;
+  --grad:linear-gradient(100deg,#7a3ff2 0%,#c4628f 55%,#ef8a4f 100%);
+  --accent:#7a3ff2;
+  --city:#7a3ff2;--survey:#ef8a4f;--neutral:#d9d3dc;
+  --tip-bg:#0d0d12;--tip-ink:#ffffff;
+  --shadow:0 1px 2px rgba(20,10,40,.05),0 12px 32px -12px rgba(60,20,90,.18);
+  color-scheme:light;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:1.06rem;line-height:1.7;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+a{color:var(--violet);text-underline-offset:3px;text-decoration-thickness:1px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.sans{font-family:'Inter',sans-serif}
+.label{font-size:.75rem;font-weight:500;color:var(--muted)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hero */
+.stage{background:var(--grad);padding:56px 32px 72px}
+.frame{max-width:1180px;margin:0 auto;background:var(--frame);border-radius:28px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(40,10,60,.45)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 24px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 .8rem 'Inter Tight',sans-serif;letter-spacing:-.02em;text-decoration:none}
+.navlinks{display:flex;gap:28px;list-style:none}
+.navlinks a{color:var(--ink);text-decoration:none;font-size:.85rem;font-weight:500}
+.navlinks a:hover{color:var(--violet)}
+.navicons{display:flex;gap:8px}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);text-decoration:none;font-size:.9rem}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center;padding:40px 48px 56px}
+h1{font-family:'Inter Tight','Inter',sans-serif;font-weight:500;font-size:clamp(2.3rem,4.6vw,3.7rem);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+.dek{font-size:1rem;color:var(--lede);line-height:1.6;margin-top:22px;max-width:46ch;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:12px 18px;font-size:.88rem;font-weight:500;text-decoration:none;min-height:44px}
+.btn-primary{background:linear-gradient(100deg,#7a3ff2,#c4628f 70%,#ef8a4f);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px rgba(196,98,143,.25)}
+.btn-primary .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-size:.7rem}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:22px;font-size:.75rem;color:var(--lede)}
+.meta span::before{content:"•";color:var(--faint);margin-right:6px}
+
+/* floating composition */
+.collage{position:relative;height:460px}
+.float{position:absolute;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
+.f-phone{left:50%;top:0;transform:translateX(-50%);width:250px;background:var(--ink);color:#fff;border-radius:26px;padding:20px 18px 18px}
+.f-phone .t{font:500 1rem/1.25 'Inter Tight',sans-serif;letter-spacing:-.01em}
+.f-phone .s{font-size:.7rem;color:#a9a9b6;margin-top:4px}
+.split{display:flex;height:96px;gap:4px;margin:18px 0 10px;align-items:flex-end}
+.split div{border-radius:8px 8px 4px 4px}
+.split .emp{background:#3a3a46;flex:52.5}
+.split .res{background:var(--grad);flex:47.5}
+.splitlab{display:flex;justify-content:space-between;font-size:.72rem;color:#d7d7e0}
+.splitlab b{display:block;font:600 1.3rem 'Inter Tight',sans-serif;color:#fff;letter-spacing:-.02em}
+.chans{margin-top:14px;padding-top:12px;border-top:1px solid #2a2a34;display:grid;gap:6px;font-size:.7rem;color:#c9c9d4}
+.chans div{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:8px}
+.chans i{display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,#7a3ff2,#ef8a4f)}
+.chans span:last-child{text-align:right;color:#fff}
+.f-quote{left:2%;top:362px;width:240px;z-index:2}
+.f-quote .chip{display:inline-flex;gap:6px;align-items:center;font-size:.65rem;font-weight:600}
+.chip .k{background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px}
+.chip .v{background:linear-gradient(100deg,#7a3ff2,#c4628f);color:#fff;border-radius:6px;padding:2px 7px}
+.f-quote p{font-size:.92rem;font-weight:500;line-height:1.35;margin-top:8px;letter-spacing:-.01em}
+.f-stat{width:150px;padding:12px 14px}
+.f-stat .n{font:600 1.5rem/1.1 'Inter Tight',sans-serif;letter-spacing:-.03em}
+.f-stat .c{font-size:.68rem;color:var(--muted);line-height:1.35;margin-top:4px}
+.f-a{left:0;top:40px;z-index:2}
+.f-b{right:0;top:70px;z-index:2}
+.f-c{right:2%;top:300px;z-index:2}
+.rating{position:absolute;right:16%;top:-14px;background:#fff;border-radius:10px;padding:6px 10px;font-size:.62rem;box-shadow:var(--shadow);display:flex;gap:6px;align-items:center;z-index:3}
+.rating .g{width:16px;height:16px;border-radius:50%;background:var(--grad)}
+.connector{position:absolute;left:12%;top:128px;width:60px;height:200px;border-left:1.5px solid #e3c9d6;border-bottom:1.5px solid #e3c9d6;border-bottom-left-radius:40px}
+.connector::after{content:"";position:absolute;left:-7px;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px rgba(196,98,143,.2)}
+.strip{background:#fff;padding:22px 24px 26px;text-align:center}
+.strip .promo{font-size:.82rem;color:var(--ink)}
+.strip .promo b{font-weight:600}
+.strip .promo a{margin-left:10px;font-weight:500}
+.sources{display:flex;justify-content:space-around;flex-wrap:wrap;gap:16px 28px;margin-top:20px;font:600 .95rem 'Inter Tight',sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.sources span{display:inline-flex;align-items:center;gap:8px}
+.sources i{width:20px;height:20px;border-radius:6px;background:var(--ink);display:inline-block}
+.sources span:nth-child(2) i{border-radius:50%}
+.sources span:nth-child(3) i{border-radius:2px 10px}
+.sources span:nth-child(4) i{border-radius:10px 2px}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding:24px 24px 40px}
+  .navlinks{display:none}
+  .collage{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .float,.f-phone{position:static;transform:none;width:auto}
+  .f-phone{grid-column:1/-1}
+  .f-quote,.f-a{grid-column:1/-1}
+  .rating,.connector{display:none}
+}
+@media (max-width:600px){
+  .stage{padding:16px 10px 28px}
+  .frame{border-radius:22px}
+  .hero{padding:12px 16px 32px}
+}
+
+/* article */
+.byline{max-width:720px;margin:48px auto 0;padding:0 16px;display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.8rem}
+.byline b{color:var(--ink);font-weight:600;display:block;line-height:1.2}
+article p{margin:1.1rem 0;color:#26262f;text-wrap:pretty}
+article p.lede{font-size:1.2rem;line-height:1.6;color:var(--ink);letter-spacing:-.005em}
+article h2{font-family:'Inter Tight',sans-serif;font-weight:600;font-size:1.7rem;line-height:1.2;margin:3rem 0 .4rem;letter-spacing:-.025em}
+figure.viz{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin:2.4rem -40px;box-shadow:var(--shadow)}
+@media (max-width:820px){figure.viz{margin:2rem 0}}
+.viz .fig-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:600;color:var(--violet);background:#f3ecfe;border-radius:999px;padding:4px 10px}
+.viz h3{font-family:'Inter Tight',sans-serif;font-weight:600;font-size:1.3rem;line-height:1.25;margin:.7rem 0 .25rem;letter-spacing:-.02em}
+.viz .sub{font-size:.85rem;color:var(--muted);line-height:1.45}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0 10px}
+.controls label.ctl{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+select{font:500 .85rem 'Inter',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:14px;padding:4px;background:#faf7f9;flex-wrap:wrap;gap:2px}
+.seg button{font:500 .8rem 'Inter',sans-serif;color:var(--lede);background:none;border:0;border-radius:10px;padding:7px 12px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:'Inter',sans-serif;fill:var(--muted);font-size:12px}
+.chart text.val{fill:var(--ink);font-weight:600}
+.chart text.cat{fill:var(--ink)}
+.chart .gridline{stroke:var(--grid)}
+.chart .refline{stroke:var(--ink);stroke-dasharray:4 3;stroke-width:1.2}
+.chart rect.hit{fill:transparent;cursor:pointer}
+.chart g.row:hover rect.bar,.chart g.row:hover path.bar,.chart g.row:focus path.bar{opacity:.8}
+.tip{position:absolute;pointer-events:none;background:var(--tip-bg);color:var(--tip-ink);font:400 .8rem/1.45 'Inter',sans-serif;padding:9px 12px;border-radius:12px;max-width:260px;opacity:0;transition:opacity .12s;z-index:500;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.tip b{font-weight:600}
+#map{height:480px;border-radius:16px;border:1px solid var(--line);background:#f4f2f4}
+@media (max-width:600px){#map{height:380px}figure.viz{padding:16px;border-radius:20px}}
+.leaflet-tooltip.zip-tip{background:var(--tip-bg);color:var(--tip-ink);border:0;font:400 .8rem/1.45 'Inter',sans-serif;border-radius:12px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.leaflet-tooltip.zip-tip::before{display:none}
+.leaflet-container{font-family:'Inter',sans-serif}
+.leaflet-bar{border:0!important;box-shadow:var(--shadow)!important;border-radius:12px!important;overflow:hidden}
+.leader{font-size:.85rem;color:var(--lede);margin-top:12px}
+.leader b{color:var(--ink)}
+figcaption{font-size:.78rem;line-height:1.55;color:var(--muted);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+figcaption b{color:var(--ink);font-weight:600}
+details.tbl{margin-top:12px;font-size:.8rem}
+details.tbl summary{cursor:pointer;color:var(--violet);font-weight:500}
+details.tbl table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+details.tbl th,details.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+details.tbl td.n{text-align:right}
+.methods{margin-top:4rem;background:var(--frame);border-radius:24px;padding:8px 28px 28px;font-size:.95rem}
+@media (max-width:600px){.methods{padding:4px 18px 20px}}
+.methods h2{font-family:'Inter Tight',sans-serif;font-weight:600;font-size:1.5rem;letter-spacing:-.02em;margin:1.6rem 0 .3rem}
+.methods h3{font-size:.95rem;font-weight:600;margin:1.4rem 0 .2rem}
+.methods p,.methods li{margin:.5rem 0;color:var(--lede)}
+.methods ul,.methods ol{padding-left:1.3rem}
+.methods code{font-size:.85em;background:#fff;border-radius:6px;padding:1px 5px}
+footer{margin-top:3rem;padding:1.5rem 0 3rem;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="frame">
+  <div class="topbar">
+    <a class="logo" href="#" aria-label="Boston 311 story, top">311</a>
+    <ul class="navlinks">
+      <li><a href="#story">Story</a></li><li><a href="#fig1">Map</a></li><li><a href="#fig2">Who reports</a></li><li><a href="#fig3">Survey</a></li><li><a href="#methods">Methods</a></li>
+    </ul>
+    <div class="navicons"><a class="iconbtn" href="#methods" aria-label="Methods and data">↓</a><a class="iconbtn" href="https://data.boston.gov/dataset/311-service-requests" aria-label="Open the dataset">↗</a></div>
+  </div>
+  <header class="hero">
+    <div>
+      <h1><span class="grad-text">Boston’s 311</span> runs on city workers. Students next door barely know it exists.</h1>
+      <p class="dek">City employees, not residents, filed more than half of Boston’s 306,756 service requests in 2024. In a survey of Northeastern students who live nearby, seven in 10 had never heard of 311, and half thought it was for emergencies.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#story"><span class="dot">→</span>Read the story</a>
+        <a class="btn btn-ghost" href="#fig1">Explore the map</a>
+      </div>
+      <div class="meta"><span>2024 city data</span><span>Original survey, n=10</span><span>3 interactive graphics</span></div>
+    </div>
+    <div class="collage" aria-label="Key numbers">
+      <div class="rating"><i class="g"></i><b>306,756</b> requests · 2024</div>
+      <div class="float f-stat f-a"><div class="n grad-text">3 of 10</div><div class="c">surveyed students had heard of 311</div></div>
+      <div class="connector" aria-hidden="true"></div>
+      <div class="float f-phone">
+        <div class="t">Who filed Boston’s<br>311 requests</div>
+        <div class="s">Share of all 2024 requests</div>
+        <div class="split" aria-hidden="true"><div class="emp" style="height:100%"></div><div class="res" style="height:90%"></div></div>
+        <div class="splitlab"><span><b>52.5%</b>City employees</span><span style="text-align:right"><b>47.5%</b>Residents</span></div>
+        <div class="chans">
+          <div><span>App</span><i style="width:55%"></i><span>54.8%</span></div>
+          <div><span>Phone</span><i style="width:37%"></i><span>37.4%</span></div>
+          <div><span>Website</span><i style="width:8%"></i><span>7.8%</span></div>
+        </div>
+      </div>
+      <div class="float f-quote"><span class="chip"><span class="k">Survey</span><span class="v">5 of 10</span></span><p>thought 311 was the number for emergencies.</p></div>
+      <div class="float f-stat f-b"><div class="n">−9.9 pts</div><div class="c">Mission Hill’s resident-filed share vs. the city</div></div>
+      <div class="float f-stat f-c"><div class="n">50%</div><div class="c">would likely use 311 next time</div></div>
+    </div>
+  </header>
+  <div class="strip">
+    <p class="promo"><b>Built from two datasets:</b> Boston’s full 2024 311 records and an original student survey <a href="#methods">See methods →</a></p>
+    <div class="sources"><span><i></i>Analyze Boston</span><span><i></i>BOS:311</span><span><i></i>Qualtrics survey</span><span><i></i>Northeastern</span><span><i></i>JRNL 3700</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="byline"><span class="avatar">JN</span><span><b>Jairaj Singh Narang</b>Northeastern University · December 2026</span></div>
+
+<div class="wrap">
+<article id="story">
+<p class="lede">When trash piles up behind a Mission Hill triple-decker or a pothole opens on Huntington Avenue, Boston has a number for that. Dial 311, open the BOS:311 app or fill out a form online, and the request lands in the city’s queue. But when I asked 10 Northeastern students who live in Mission Hill, Fenway, Roxbury and the South End about it, only three had heard of 311. Five thought it was for emergencies.</p>
+
+<p>That gap matters because 311 is how the city learns about broken streetlights, missed trash pickups and graffiti. The city’s own records show it is learning much of that from itself. Of the 306,756 service requests Boston logged in 2024, 52.5% were filed by city employees, including parking enforcement officers, inspectors and public works crews, through internal channels. Residents filed the other 47.5%.</p>
+
+<h2>Where the reports come from</h2>
+<p>The map below shows every Boston ZIP code with at least 500 requests in 2024. Sorted by total volume, South Boston’s 02127 leads with 22,240 requests. But only about a third of those came from residents. Switch the map to show resident-filed requests only, and the leader changes: Dorchester’s 02124, where residents filed 9,719 requests, 59% of the ZIP’s total.</p>
+<p>The type of problem changes the map too. Residents filed the most trash and street-cleaning requests in 02124, the most pothole and street-repair requests in the South End’s 02118, and the most noise and parking complaints in 02127.</p>
+
+<figure class="viz" id="fig1" aria-labelledby="fig1-title">
+  <span class="label fig-kicker">Figure 1 · Map</span>
+  <h3 id="fig1-title">Where Boston filed 311 requests in 2024, by ZIP code</h3>
+  <p class="sub">Circle area = number of requests (count), Jan. 1 – Dec. 31, 2024. Hover or tap a circle for details.</p>
+  <div class="controls">
+    <label class="ctl">Request type
+      <select id="m-type" aria-label="Request type">
+        <option>All requests</option><option>Trash or street cleaning</option><option>Noise or parking</option>
+        <option>Potholes or street repair</option><option>Graffiti</option><option>Other</option>
+      </select>
+    </label>
+    <span class="ctl sans" style="font-size:.78rem;color:var(--muted)">Filed by</span>
+    <div class="seg" role="group" aria-label="Filed by" id="m-who">
+      <button aria-pressed="true" data-v="all">Everyone</button>
+      <button aria-pressed="false" data-v="res">Residents</button>
+      <button aria-pressed="false" data-v="emp">City employees</button>
+    </div>
+  </div>
+  <div id="map" role="img" aria-label="Map of Boston ZIP codes with circles sized by 311 request count"></div>
+  <p class="leader" id="m-leader" aria-live="polite"></p>
+  <details class="tbl"><summary>Show top 10 ZIP codes as a table</summary><table id="m-table"></table></details>
+  <figcaption><b>How to read it:</b> Each circle sits at the median location of that ZIP code’s requests. “Residents” means requests submitted through the BOS:311 app, a phone call or the website; “City employees” means requests generated by staff or through the City Worker app. ZIP codes with fewer than 500 requests, and requests with no ZIP code (21% of all requests), are not shown. <b>Source:</b> City of Boston, <a href="https://data.boston.gov/dataset/311-service-requests">311 Service Requests – 2024</a>, Analyze Boston. Base map © Esri, © OpenStreetMap contributors.</figcaption>
+</figure>
+
+<h2>Who does the reporting</h2>
+<p>To compare neighborhoods fairly, I calculated a rate rather than a count: the share of each neighborhood’s requests filed by residents, then subtracted the citywide share of 47.5% to get a difference in percentage points. Roslindale ranks first, with residents filing 54.8% of its requests, 7.4 points above the city. South Boston ranks last, at 36.2%.</p>
+<p>Neighborhoods with large student populations don’t all fall at the bottom. Fenway and Kenmore residents filed 53.0% of their area’s requests, 5.6 points above average. Allston-Brighton and the South End sit almost exactly at the citywide rate. Mission Hill, where half of my survey respondents live, is the exception: residents filed just 37.6% of its requests, 9.9 points below the city, the third-lowest share of Boston’s 17 neighborhoods.</p>
+
+<figure class="viz" id="fig2" aria-labelledby="fig2-title">
+  <span class="label fig-kicker">Figure 2 · Analysis</span>
+  <h3 id="fig2-title" data-t="rank">Share of 311 requests filed by residents, by neighborhood, 2024</h3>
+  <p class="sub" id="fig2-sub"></p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Chart view" id="g2-view">
+      <button aria-pressed="true" data-v="rank">Neighborhood ranking</button>
+      <button aria-pressed="false" data-v="ch">How people report</button>
+      <button aria-pressed="false" data-v="type">What they report</button>
+    </div>
+  </div>
+  <div class="legend" id="g2-legend"></div>
+  <div class="chart" id="g2"><div class="tip"></div></div>
+  <details class="tbl"><summary>Show data as a table</summary><table id="g2-table"></table></details>
+  <figcaption id="g2-cap"></figcaption>
+</figure>
+
+<h2>How residents report, and what about</h2>
+<p>Among requests that residents filed themselves, the app is the most common route, at 54.8%, followed by phone calls at 37.4% and the website at 7.8%. The five survey respondents who named a channel split evenly across app, phone and web, with two choosing “other.” That sample is too small to compare with the city’s numbers, but it shows that students who do report aren’t tied to a single tool.</p>
+<p>What they report looks different. Citywide, trash and street cleaning account for 36.4% of resident requests and noise or parking for 16.3%. Among the five respondents who said what they had used 311 for, noise and parking complaints came up most often (three), followed by graffiti (two), and nobody picked potholes. That fits renters who don’t drive much and live on busy blocks, though it raises a different perspective rather than confirming a pattern.</p>
+
+<h2>The awareness gap</h2>
+<p>The survey’s clearest finding is how few people get past the first step. Three of 10 respondents had heard of 311. Two knew it was for non-emergency problems; the rest thought it was for emergencies (five), only for paying parking tickets (two) or weren’t sure (one). Two knew there was an app, and two said they had reported a problem.</p>
+<p>Yet five of 10 said they were likely or very likely to use 311 the next time they saw a problem, more than had heard of it. The two respondents who had lived in their neighborhood less than a year had never heard of 311 but both said they would likely use it. The interest is there; the awareness isn’t.</p>
+
+<figure class="viz" id="fig3" aria-labelledby="fig3-title">
+  <span class="label fig-kicker">Figure 3 · Survey</span>
+  <h3 id="fig3-title">From hearing of 311 to using it: the survey’s awareness ladder</h3>
+  <p class="sub">Percent of respondents at each step. Survey of Northeastern students, Nov. 28 – Dec. 2, 2026. Hover a bar for counts.</p>
+  <div class="legend"><span><i class="sw" style="background:var(--survey)"></i>Awareness and use so far</span><span><i class="sw" style="background:var(--city)"></i>Intention to use next time</span></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Respondent group" id="g3-grp">
+      <button aria-pressed="true" data-v="All respondents">All (n=10)</button>
+      <button aria-pressed="false" data-v="Lived there 1+ year">Lived there 1+ year (n=8)</button>
+      <button aria-pressed="false" data-v="Lived there <1 year">Under 1 year (n=2)</button>
+    </div>
+  </div>
+  <div class="chart" id="g3"><div class="tip"></div></div>
+  <details class="tbl"><summary>Show data as a table</summary><table id="g3-table"></table></details>
+  <figcaption><b>How to read it:</b> Each bar is the percent of respondents in the selected group who answered yes, or chose the correct or positive option. Steps are not strictly nested: a respondent can say they are likely to use 311 without having heard of it. “Knows it is for non-emergency problems” counts only respondents who chose that option. With 10 respondents, one person equals 10 percentage points; the under-1-year group has only two people. <b>Source:</b> Original survey, “Awareness and Use of Boston 311,” 10 completed responses.</figcaption>
+</figure>
+
+<p>Asked for the main reason they hadn’t used 311, three respondents said they didn’t think it would help, two didn’t know it existed, two didn’t know how and two hadn’t had a problem to report. Of the four who rated an experience with 311, two said it went well, one said okay and one said not well.</p>
+
+<h2>What it means, and what it can’t tell us</h2>
+<p>Together, the two datasets suggest the city’s picture of its neighborhoods depends heavily on its own staff. Where residents don’t know about 311, or don’t trust it, problems are reported only when a city worker happens to see them. The survey adds context the city data can’t: it shows a group that is willing to report but mostly hasn’t been told how.</p>
+<p>There are limits. Ten students recruited from my own friends and classmates aren’t a random sample of Boston, and half live in one neighborhood. Some answers conflicted: two respondents who said they had never heard of 311 also said they had reported a problem through it, which may mean they used a city service without knowing its name. On the city side, a request is not a person. One resident can file dozens, and a high employee share can reflect active enforcement rather than resident silence, especially for parking.</p>
+<p>Still, the cheapest fix may be the simplest. Northeastern sends new students in Mission Hill and Fenway plenty of welcome emails. One of them could say: for a broken streetlight, call 311, not 911.</p>
+</article>
+
+<section class="methods" id="methods">
+  <h2>Methods and data</h2>
+  <h3>Existing dataset</h3>
+  <p>City of Boston, <a href="https://data.boston.gov/dataset/311-service-requests">311 Service Requests – 2024</a> (Analyze Boston), downloaded Dec. 2, 2026 (<a href="https://data.boston.gov/dataset/8048697b-ad64-4bfc-b090-ee00169f2323/resource/dff4d804-5031-443a-8409-8344efd0e5c8/download/lagan_311_open_data_2024_rvsd3.csv">direct CSV</a>). Each row is one service request opened between Jan. 1 and Dec. 31, 2024; the file has 306,756 rows. I used the <code>source</code>, <code>neighborhood</code>, <code>location_zipcode</code>, <code>latitude</code>, <code>longitude</code>, <code>type</code> and <code>reason</code> columns.</p>
+  <h3>Cleaning and coding</h3>
+  <ul>
+    <li><b>Who filed:</b> “Citizens Connect App” (the BOS:311 app’s former name), “Constituent Call” and “Self Service” (the web form) are coded as resident-filed. “Employee Generated” and “City Worker App” are coded as city employees.</li>
+    <li><b>Neighborhoods:</b> “South Boston / South Boston Waterfront” and “South Boston” were merged; “Allston,” “Brighton” and “Allston / Brighton” were merged; “Mattapan” was merged into “Greater Mattapan.” I excluded 15,019 rows (4.9%) with no neighborhood, the generic label “Boston,” or “Chestnut Hill” (13 rows), leaving 17 neighborhoods.</li>
+    <li><b>Request types:</b> to match survey question 8, I grouped the city’s <code>reason</code> field: Street Cleaning, Sanitation and Recycling → trash or street cleaning; Highway Maintenance, Pothole, Sidewalk Cover/Manhole and Bridge Maintenance → potholes or street repair; any type containing “Graffiti” → graffiti; Enforcement &amp; Abandoned Vehicles, noise and parking reasons → noise or parking; everything else → other.</li>
+    <li><b>Map:</b> 63,967 requests (20.9%) had no valid Boston ZIP code and are excluded. I placed each ZIP’s circle at the median latitude and longitude of its requests, dropping the city’s default City Hall coordinates, and kept the 25 ZIP codes with at least 500 requests (242,599 requests).</li>
+  </ul>
+  <h3>Calculations</h3>
+  <p><b>Resident share</b> = resident-filed requests ÷ all requests in that neighborhood. <b>Difference</b> = neighborhood share − citywide share (47.45%), in percentage points. Example: Mission Hill had 1,999 resident-filed requests out of 5,317, or 37.6%, which is 9.9 points below the city. <b>Channel share</b> = each resident channel ÷ all 145,566 resident-filed requests. <b>Type share</b> = each type group ÷ resident-filed requests. No significance testing was done.</p>
+  <h3>Original survey</h3>
+  <p>I built an 11-question anonymous Qualtrics survey (about 3 minutes) and shared the link with friends, roommates and classmates who live in Boston neighborhoods, through group chats and direct messages. It was open Nov. 28 – Dec. 2, 2026, and received 10 completed responses, all of which are included. Respondents live in Mission Hill (5), Fenway/Kenmore (2), Roxbury (2) and the South End (1); eight have lived there a year or more. I removed Qualtrics metadata (IP-derived fields, timestamps and response IDs) and assigned IDs R01–R10. Survey percentages use all 10 respondents unless a group is named. For channels and request types, I counted only respondents who named one (five each); question 8 allowed several answers, so type shares are a share of the nine total selections.</p>
+  <p><b>Inconsistent answers:</b> I kept all answers as given. Two respondents said they had not heard of 311 but had reported through it; three who said they had not reported still chose a channel or experience. I used question 6 (“Have you ever reported a problem…?”) as the measure of use, so the “has reported” figure (2 of 10) is conservative; counting every respondent who described a channel and an experience would raise it to 4.</p>
+  <h3>Limitations</h3>
+  <p>The survey is a small convenience sample of college students and can’t be generalized to Boston residents. Request counts measure reports, not people or problems, and aren’t adjusted for population. The resident/employee split depends on how the city codes the <code>source</code> field. Excluded rows mean neighborhood and ZIP totals are lower than the city total.</p>
+  <h3>Materials</h3>
+  <ul>
+    <li>Anonymized survey responses: <a href="data/survey_responses_anonymized.csv">survey_responses_anonymized.csv</a></li>
+    <li>Questionnaire: <a href="data/questionnaire.md">questionnaire.md</a></li>
+    <li>Neighborhood calculation table: <a href="data/neighborhood_resident_share_2024.csv">neighborhood_resident_share_2024.csv</a></li>
+    <li>Analysis code (Python/pandas): <a href="analysis/analyze_311.py">analyze_311.py</a></li>
+    <li>Earlier version of the map: <a href="https://jairaj1111.github.io/boston-311-hw5/">HW5: Boston 311 Map Story</a></li>
+  </ul>
+  <h3>AI disclosure</h3>
+  <p>I used Claude (Anthropic) to help write the Python analysis script, build this page and its three interactive graphics, and edit drafts of the text. I designed the survey, collected the responses, chose the story angle, and checked the numbers in the story against the analysis output.</p>
+  <h3>References</h3>
+  <p>City of Boston. (2024). <i>311 Service Requests – 2024</i> [Data set]. Analyze Boston. https://data.boston.gov/dataset/311-service-requests</p>
+  <p>Narang, J. S. (2026). <i>Awareness and Use of Boston 311</i> [Unpublished survey data]. Northeastern University.</p>
+  <p>Narang, J. S. (2026). <i>HW5: Boston 311 Map Story</i>. https://jairaj1111.github.io/boston-311-hw5/</p>
+</section>
+</div>
+<footer><div class="wrap">Jairaj Singh Narang · JRNL 3700 Data Storytelling · Northeastern University · 2026</div></footer>
+
+<script>
+const D = {"zips":[{"z":"02108","n":"Beacon Hill","lat":42.35757,"lon":-71.06548,"a":{"All requests":3099,"Trash or street cleaning":837,"Noise or parking":523,"Potholes or street repair":292,"Graffiti":46,"Other":1401},"r":{"All requests":1520,"Trash or street cleaning":423,"Noise or parking":238,"Potholes or street repair":184,"Graffiti":15,"Other":660}},{"z":"02109","n":"Downtown","lat":42.36325,"lon":-71.05331,"a":{"All requests":2334,"Trash or street cleaning":715,"Noise or parking":578,"Potholes or street repair":202,"Graffiti":22,"Other":817},"r":{"All requests":825,"Trash or street cleaning":197,"Noise or parking":134,"Potholes or street repair":104,"Graffiti":7,"Other":383}},{"z":"02110","n":"Downtown / Financial District","lat":42.35614,"lon":-71.05261,"a":{"All requests":912,"Trash or street cleaning":150,"Noise or parking":161,"Potholes or street repair":130,"Graffiti":20,"Other":451},"r":{"All requests":472,"Trash or street cleaning":77,"Noise or parking":75,"Potholes or street repair":88,"Graffiti":4,"Other":228}},{"z":"02111","n":"Chinatown / Downtown","lat":42.35114,"lon":-71.06095,"a":{"All requests":2767,"Trash or street cleaning":656,"Noise or parking":788,"Potholes or street repair":260,"Graffiti":93,"Other":970},"r":{"All requests":1276,"Trash or street cleaning":241,"Noise or parking":416,"Potholes or street repair":140,"Graffiti":33,"Other":446}},{"z":"02113","n":"North End","lat":42.36543,"lon":-71.05555,"a":{"All requests":5626,"Trash or street cleaning":2299,"Noise or parking":904,"Potholes or street repair":242,"Graffiti":44,"Other":2137},"r":{"All requests":1954,"Trash or street cleaning":555,"Noise or parking":270,"Potholes or street repair":146,"Graffiti":13,"Other":970}},{"z":"02114","n":"Beacon Hill / West End","lat":42.36017,"lon":-71.06697,"a":{"All requests":9171,"Trash or street cleaning":3545,"Noise or parking":884,"Potholes or street repair":570,"Graffiti":48,"Other":4124},"r":{"All requests":3176,"Trash or street cleaning":798,"Noise or parking":272,"Potholes or street repair":313,"Graffiti":14,"Other":1779}},{"z":"02115","n":"Fenway / Longwood","lat":42.34416,"lon":-71.08759,"a":{"All requests":5491,"Trash or street cleaning":1315,"Noise or parking":1186,"Potholes or street repair":447,"Graffiti":285,"Other":2258},"r":{"All requests":2828,"Trash or street cleaning":592,"Noise or parking":384,"Potholes or street repair":311,"Graffiti":203,"Other":1338}},{"z":"02116","n":"Back Bay","lat":42.34872,"lon":-71.07446,"a":{"All requests":13095,"Trash or street cleaning":3388,"Noise or parking":3196,"Potholes or street repair":902,"Graffiti":241,"Other":5368},"r":{"All requests":5898,"Trash or street cleaning":1295,"Noise or parking":1013,"Potholes or street repair":609,"Graffiti":157,"Other":2824}},{"z":"02118","n":"South End","lat":42.33961,"lon":-71.07518,"a":{"All requests":17877,"Trash or street cleaning":5622,"Noise or parking":2288,"Potholes or street repair":1025,"Graffiti":153,"Other":8789},"r":{"All requests":8976,"Trash or street cleaning":2034,"Noise or parking":1175,"Potholes or street repair":668,"Graffiti":97,"Other":5002}},{"z":"02119","n":"Roxbury","lat":42.3243,"lon":-71.08272,"a":{"All requests":11117,"Trash or street cleaning":4106,"Noise or parking":1782,"Potholes or street repair":546,"Graffiti":65,"Other":4618},"r":{"All requests":5702,"Trash or street cleaning":2277,"Noise or parking":716,"Potholes or street repair":272,"Graffiti":19,"Other":2418}},{"z":"02120","n":"Mission Hill","lat":42.33212,"lon":-71.10152,"a":{"All requests":4447,"Trash or street cleaning":1506,"Noise or parking":673,"Potholes or street repair":255,"Graffiti":107,"Other":1906},"r":{"All requests":1684,"Trash or street cleaning":597,"Noise or parking":174,"Potholes or street repair":143,"Graffiti":61,"Other":709}},{"z":"02121","n":"Dorchester / Roxbury","lat":42.30799,"lon":-71.08183,"a":{"All requests":8235,"Trash or street cleaning":3528,"Noise or parking":1277,"Potholes or street repair":294,"Graffiti":54,"Other":3082},"r":{"All requests":4469,"Trash or street cleaning":2283,"Noise or parking":464,"Potholes or street repair":166,"Graffiti":15,"Other":1541}},{"z":"02122","n":"Dorchester","lat":42.29803,"lon":-71.05797,"a":{"All requests":8649,"Trash or street cleaning":3627,"Noise or parking":1578,"Potholes or street repair":373,"Graffiti":73,"Other":2998},"r":{"All requests":4464,"Trash or street cleaning":2345,"Noise or parking":617,"Potholes or street repair":166,"Graffiti":28,"Other":1308}},{"z":"02124","n":"Dorchester","lat":42.28817,"lon":-71.07173,"a":{"All requests":16551,"Trash or street cleaning":7622,"Noise or parking":2596,"Potholes or street repair":844,"Graffiti":81,"Other":5408},"r":{"All requests":9719,"Trash or street cleaning":5419,"Noise or parking":1022,"Potholes or street repair":431,"Graffiti":30,"Other":2817}},{"z":"02125","n":"Dorchester","lat":42.31642,"lon":-71.06067,"a":{"All requests":13445,"Trash or street cleaning":5278,"Noise or parking":2753,"Potholes or street repair":583,"Graffiti":73,"Other":4758},"r":{"All requests":7079,"Trash or street cleaning":3345,"Noise or parking":1068,"Potholes or street repair":296,"Graffiti":20,"Other":2350}},{"z":"02126","n":"Greater Mattapan","lat":42.27357,"lon":-71.0947,"a":{"All requests":8996,"Trash or street cleaning":4477,"Noise or parking":1073,"Potholes or street repair":466,"Graffiti":28,"Other":2952},"r":{"All requests":4864,"Trash or street cleaning":2991,"Noise or parking":254,"Potholes or street repair":261,"Graffiti":11,"Other":1347}},{"z":"02127","n":"South Boston","lat":42.33414,"lon":-71.04435,"a":{"All requests":22240,"Trash or street cleaning":5094,"Noise or parking":10366,"Potholes or street repair":785,"Graffiti":60,"Other":5935},"r":{"All requests":7576,"Trash or street cleaning":2711,"Noise or parking":2039,"Potholes or street repair":401,"Graffiti":21,"Other":2404}},{"z":"02128","n":"East Boston","lat":42.37771,"lon":-71.0341,"a":{"All requests":17187,"Trash or street cleaning":5316,"Noise or parking":4978,"Potholes or street repair":863,"Graffiti":107,"Other":5923},"r":{"All requests":7459,"Trash or street cleaning":2932,"Noise or parking":1551,"Potholes or street repair":304,"Graffiti":38,"Other":2634}},{"z":"02129","n":"Charlestown","lat":42.37799,"lon":-71.06401,"a":{"All requests":7237,"Trash or street cleaning":1728,"Noise or parking":2505,"Potholes or street repair":581,"Graffiti":87,"Other":2336},"r":{"All requests":3276,"Trash or street cleaning":1014,"Noise or parking":806,"Potholes or street repair":341,"Graffiti":4,"Other":1111}},{"z":"02130","n":"Jamaica Plain","lat":42.31251,"lon":-71.11046,"a":{"All requests":14256,"Trash or street cleaning":5215,"Noise or parking":3358,"Potholes or street repair":771,"Graffiti":169,"Other":4743},"r":{"All requests":7423,"Trash or street cleaning":3321,"Noise or parking":952,"Potholes or street repair":472,"Graffiti":108,"Other":2570}},{"z":"02131","n":"Roslindale","lat":42.28509,"lon":-71.12898,"a":{"All requests":9497,"Trash or street cleaning":4454,"Noise or parking":1677,"Potholes or street repair":583,"Graffiti":62,"Other":2721},"r":{"All requests":5319,"Trash or street cleaning":3023,"Noise or parking":694,"Potholes or street repair":282,"Graffiti":23,"Other":1297}},{"z":"02132","n":"West Roxbury","lat":42.28164,"lon":-71.15688,"a":{"All requests":8852,"Trash or street cleaning":4257,"Noise or parking":915,"Potholes or street repair":745,"Graffiti":31,"Other":2904},"r":{"All requests":4955,"Trash or street cleaning":2998,"Noise or parking":338,"Potholes or street repair":388,"Graffiti":5,"Other":1226}},{"z":"02134","n":"Allston","lat":42.35382,"lon":-71.13259,"a":{"All requests":8065,"Trash or street cleaning":3012,"Noise or parking":1647,"Potholes or street repair":474,"Graffiti":148,"Other":2784},"r":{"All requests":3628,"Trash or street cleaning":1383,"Noise or parking":634,"Potholes or street repair":316,"Graffiti":30,"Other":1265}},{"z":"02135","n":"Brighton","lat":42.34749,"lon":-71.15376,"a":{"All requests":14926,"Trash or street cleaning":5368,"Noise or parking":3201,"Potholes or street repair":862,"Graffiti":90,"Other":5405},"r":{"All requests":7122,"Trash or street cleaning":3156,"Noise or parking":1235,"Potholes or street repair":509,"Graffiti":39,"Other":2183}},{"z":"02136","n":"Hyde Park","lat":42.25449,"lon":-71.12321,"a":{"All requests":8527,"Trash or street cleaning":4383,"Noise or parking":1006,"Potholes or street repair":601,"Graffiti":83,"Other":2454},"r":{"All requests":4600,"Trash or street cleaning":2773,"Noise or parking":457,"Potholes or street repair":216,"Graffiti":6,"Other":1148}}],"nb":[{"nb":"Roslindale","total":10808,"resident":5924,"share":0.5481125092524056,"pp_diff":7.357900379529964,"student":false},{"nb":"West Roxbury","total":10324,"resident":5607,"share":0.5431034482758621,"pp_diff":6.856994281875611,"student":false},{"nb":"Greater Mattapan","total":13426,"resident":7268,"share":0.5413377029643974,"pp_diff":6.680419750729144,"student":false},{"nb":"Fenway / Kenmore","total":5573,"resident":2956,"share":0.5304144984747892,"pp_diff":5.588099301768318,"student":true},{"nb":"Dorchester","total":42216,"resident":22359,"share":0.5296333143831723,"pp_diff":5.509980892606631,"student":false},{"nb":"Jamaica Plain","total":18710,"resident":9751,"share":0.52116515232496,"pp_diff":4.663164686785398,"student":false},{"nb":"Hyde Park","total":11880,"resident":6016,"share":0.5063973063973064,"pp_diff":3.1863800940200413,"student":false},{"nb":"Roxbury","total":27071,"resident":13505,"share":0.4988733330870673,"pp_diff":2.433982762996134,"student":true},{"nb":"Back Bay","total":14845,"resident":7146,"share":0.48137420006736276,"pp_diff":0.684069461025677,"student":false},{"nb":"South End","total":20924,"resident":9822,"share":0.4694131141273179,"pp_diff":-0.5120391329788088,"student":true},{"nb":"Allston / Brighton","total":27470,"resident":12829,"share":0.4670185657080451,"pp_diff":-0.7514939749060867,"student":true},{"nb":"Charlestown","total":9426,"resident":4156,"share":0.4409081264587312,"pp_diff":-3.362537899837481,"student":false},{"nb":"East Boston","total":19660,"resident":8376,"share":0.42604272634791457,"pp_diff":-4.849077910919142,"student":false},{"nb":"Downtown / Financial District","total":15968,"resident":6466,"share":0.40493486973947895,"pp_diff":-6.959863571762703,"student":false},{"nb":"Mission Hill","total":5317,"resident":1999,"share":0.3759638894113222,"pp_diff":-9.856961604578379,"student":true},{"nb":"Beacon Hill","total":10123,"resident":3686,"share":0.3641213079126741,"pp_diff":-11.041219754443187,"student":false},{"nb":"South Boston","total":27996,"resident":10125,"share":0.3616588084012002,"pp_diff":-11.287469705590581,"student":false}],"city":0.474533505457106,"resCh":{"App (BOS:311)":0.5478545814269816,"Phone call":0.37422200239066816,"Website":0.07792341618235027},"resType":{"Other":0.38138026737012765,"Trash or street cleaning":0.36447384691480156,"Noise or parking":0.16290205130318894,"Potholes or street repair":0.08016981987552038,"Graffiti":0.011074014536361513},"resTypeN":{"Other":55516,"Trash or street cleaning":53055,"Noise or parking":23713,"Potholes or street repair":11670,"Graffiti":1612},"svCh":{"Other":2,"Phone call":1,"Mobile app":1,"Website":1},"svChN":5,"svType":{"Noise or parking complaints":3,"Other":3,"Graffiti":2,"Trash or street cleaning":1},"svTypeN":5,"funnel":{"All respondents":{"n":10,"steps":[{"label":"Heard of 311","count":3},{"label":"Knows it is for non-emergency problems","count":2},{"label":"Knew 311 has an app","count":2},{"label":"Has reported a problem","count":2},{"label":"Likely to use it next time","count":5}]},"Lived there 1+ year":{"n":8,"steps":[{"label":"Heard of 311","count":3},{"label":"Knows it is for non-emergency problems","count":2},{"label":"Knew 311 has an app","count":2},{"label":"Has reported a problem","count":2},{"label":"Likely to use it next time","count":3}]},"Lived there <1 year":{"n":2,"steps":[{"label":"Heard of 311","count":0},{"label":"Knows it is for non-emergency problems","count":0},{"label":"Knew 311 has an app","count":0},{"label":"Has reported a problem","count":0},{"label":"Likely to use it next time","count":2}]}}};
+const fmt = n => n.toLocaleString('en-US');
+const pct = (x, d=1) => (x*100).toFixed(d) + '%';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function segInit(id, cb){ const g=document.getElementById(id); g.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); cb(b.dataset.v); }); return () => g.querySelector('[aria-pressed="true"]').dataset.v; }
+function tipper(container){
+  const tip = container.querySelector('.tip');
+  return {
+    show(html, evt){ tip.innerHTML=html; tip.style.opacity=1; const r=container.getBoundingClientRect(); let x=(evt.clientX ?? r.left+r.width/2)-r.left+12, y=(evt.clientY ?? r.top)-r.top+12; const w=tip.offsetWidth; if(x+w>r.width) x=Math.max(0,x-w-24); tip.style.left=x+'px'; tip.style.top=y+'px'; },
+    hide(){ tip.style.opacity=0; }
+  };
+}
+function bindHover(g, tt, html){
+  g.setAttribute('tabindex','0');
+  g.addEventListener('mousemove', e=>tt.show(html(), e));
+  g.addEventListener('mouseleave', ()=>tt.hide());
+  g.addEventListener('focus', ()=>{ const b=g.getBoundingClientRect(); tt.show(html(), {clientX:b.left+b.width*0.6, clientY:b.top}); });
+  g.addEventListener('blur', ()=>tt.hide());
+  g.addEventListener('touchstart', e=>{ const t=e.touches[0]; tt.show(html(), t); }, {passive:true});
+}
+function wrapText(textEl, label, x, maxChars){
+  const words=label.split(' '), lines=[]; let cur='';
+  words.forEach(w=>{ if((cur+' '+w).trim().length>maxChars && cur){ lines.push(cur); cur=w; } else cur=(cur+' '+w).trim(); });
+  if(cur) lines.push(cur);
+  lines.forEach((ln,k)=>{ const ts=el('tspan',{x, dy: k? 14 : -(lines.length-1)*7},textEl); ts.textContent=ln; });
+}
+function table(id, head, rows){ const t=document.getElementById(id); t.innerHTML='<thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>`<td class="${i?'n':''}">${c}</td>`).join('')+'</tr>').join('')+'</tbody>'; }
+
+/* ---------------- Graphic 1: map ---------------- */
+(function(){
+  const map = L.map('map', {scrollWheelZoom:false, zoomControl:true, attributionControl:true, zoomSnap:0.25}).setView([42.315,-71.08], 11.4);
+  const dark = () => false;
+  L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${dark()?'World_Dark_Gray_Base':'World_Light_Gray_Base'}/MapServer/tile/{z}/{y}/{x}`, {maxZoom:16, attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(map);
+  const layer = L.layerGroup().addTo(map);
+  const typeSel = document.getElementById('m-type');
+  const getWho = segInit('m-who', draw);
+  typeSel.addEventListener('change', draw);
+  const WHO = {all:'all filers', res:'residents', emp:'city employees'};
+  function val(z, t, who){ const a=z.a[t], r=z.r[t]; return who==='all'?a: who==='res'? r : a-r; }
+  function draw(){
+    const t = typeSel.value, who = getWho();
+    layer.clearLayers();
+    const vals = D.zips.map(z=>val(z,t,who)); const max = Math.max(...vals);
+    const col = who==='emp' ? css('--survey') : css('--city');
+    D.zips.slice().sort((a,b)=>val(b,t,who)-val(a,t,who)).forEach(z=>{
+      const v = val(z,t,who), tot = z.a[t];
+      const rad = 3 + 21*Math.sqrt(v/max);
+      const share = tot ? z.r[t]/tot : 0;
+      const c = L.circleMarker([z.lat,z.lon], {radius:rad, color:css('--card'), weight:1.5, fillColor:col, fillOpacity:.72});
+      c.bindTooltip(`<b>${z.z} · ${z.n}</b><br>${t}: <b>${fmt(v)}</b> requests by ${WHO[who]}<br>All filers: ${fmt(tot)} · Resident share: ${pct(share)}`, {className:'zip-tip', direction:'top', sticky:true});
+      c.on('click', ()=>c.openTooltip());
+      c.addTo(layer);
+    });
+    const ranked = D.zips.map(z=>({z, v:val(z,t,who)})).sort((a,b)=>b.v-a.v);
+    const top = ranked[0];
+    document.getElementById('m-leader').innerHTML = `Most requests${t==='All requests'?'':' for <b>'+t.toLowerCase()+'</b>'} filed by ${WHO[who]}: <b>${top.z.z} (${top.z.n})</b>, ${fmt(top.v)} requests. Runner-up: ${ranked[1].z.z} (${ranked[1].z.n}), ${fmt(ranked[1].v)}.`;
+    table('m-table', ['ZIP · area', `Requests (${WHO[who]})`, 'All filers', 'Resident share'],
+      ranked.slice(0,10).map(({z,v})=>[`${z.z} · ${z.n}`, fmt(v), fmt(z.a[t]), pct(z.a[t]? z.r[t]/z.a[t]:0)]));
+  }
+  map.fitBounds(D.zips.map(z=>[z.lat,z.lon]), {padding:[24,24]});
+  draw();
+  window.addEventListener('resize', ()=>map.invalidateSize());
+})();
+
+/* ---------------- Graphic 2 ---------------- */
+(function(){
+  const box = document.getElementById('g2'), tt = tipper(box);
+  const title = document.getElementById('fig2-title'), sub = document.getElementById('fig2-sub'), leg = document.getElementById('g2-legend'), cap = document.getElementById('g2-cap');
+  const SRC = 'City of Boston, <a href="https://data.boston.gov/dataset/311-service-requests">311 Service Requests – 2024</a>, Analyze Boston';
+  function width(){ return Math.max(320, box.clientWidth); }
+  function clearSvg(){ box.querySelectorAll('svg').forEach(s=>s.remove()); }
+
+  function rank(){
+    title.textContent = 'Share of 311 requests filed by residents, by neighborhood, 2024';
+    sub.textContent = 'Percent of each neighborhood’s requests submitted by residents (app, phone or web), Jan.–Dec. 2024. Dashed line = citywide share, 47.5%.';
+    leg.innerHTML = `<span><i class="sw" style="background:var(--city)"></i>Neighborhoods where survey respondents live or many students live</span><span><i class="sw" style="background:var(--neutral)"></i>Other neighborhoods</span><span><i class="sw" style="border:1.5px dashed var(--ink);background:none"></i>Citywide</span>`;
+    cap.innerHTML = `<b>Calculation:</b> resident share = resident-filed requests ÷ all requests in the neighborhood; the number beside each bar is the difference from the citywide share (47.5%) in percentage points. Rows with no neighborhood or the generic label “Boston” (4.9%) are excluded. <b>Source:</b> ${SRC}.`;
+    const W = width(), narrow = W < 560, lab = narrow ? 128 : 200, right = 92, rowH = 26, top = 22;
+    const data = D.nb, H = top + data.length*rowH + 26;
+    const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Ranked bar chart of resident-filed share by neighborhood'}, box);
+    const x0 = lab, x1 = W - right, sx = v => x0 + (x1-x0)*v/0.6;
+    [0,.1,.2,.3,.4,.5,.6].forEach(v=>{ el('line',{x1:sx(v),x2:sx(v),y1:top-6,y2:H-22,class:'gridline'},svg); el('text',{x:sx(v),y:H-6,'text-anchor':'middle'},svg).textContent = (v*100)+'%'; });
+    data.forEach((d,i)=>{
+      const y = top + i*rowH, g = el('g',{class:'row'},svg);
+      el('text',{x:lab-8,y:y+rowH/2+4,'text-anchor':'end',class:'cat'},g).textContent = narrow ? d.nb.replace(' / South Boston Waterfront','').replace('Downtown / Financial District','Downtown').replace('Greater ','') : d.nb;
+      const w = sx(d.share)-x0;
+      el('path',{d:`M${x0},${y+5} h${w-4} a4,4 0 0 1 4,4 v${rowH-18} a4,4 0 0 1 -4,4 h${-(w-4)} z`, class:'bar', fill: d.student ? css('--city') : css('--neutral')}, g);
+      const s = (d.pp_diff>=0?'+':'−') + Math.abs(d.pp_diff).toFixed(1) + ' pts';
+      el('text',{x:sx(d.share)+6,y:y+rowH/2+4,class:'val'},g).textContent = pct(d.share);
+      el('text',{x:W-4,y:y+rowH/2+4,'text-anchor':'end'},g).textContent = s;
+      el('rect',{x:0,y:y,width:W,height:rowH,class:'hit'},g);
+      bindHover(g, tt, ()=>`<b>#${i+1} ${d.nb}</b><br>Resident-filed: ${fmt(d.resident)} of ${fmt(d.total)} requests<br>Share: <b>${pct(d.share)}</b><br>${s} vs. citywide 47.5%`);
+    });
+    const rx = sx(D.city);
+    el('line',{x1:rx,x2:rx,y1:top-10,y2:H-22,class:'refline'},svg);
+    el('text',{x:rx+4,y:top-10,class:'val'},svg).textContent = 'Citywide 47.5%';
+    if(!narrow) el('text',{x:W-4,y:top-10,'text-anchor':'end'},svg).textContent = 'vs. city';
+    table('g2-table',['Rank · neighborhood','Resident-filed','All requests','Share','Diff. (pts)'], data.map((d,i)=>[`${i+1}. ${d.nb}`, fmt(d.resident), fmt(d.total), pct(d.share), (d.pp_diff>=0?'+':'')+d.pp_diff.toFixed(1)]));
+  }
+
+  function grouped(cats, city, survey, cityN, surveyN, cityLabel, surveyLabel){
+    const W = width(), narrow = W < 560, lab = narrow ? 104 : 190, right = 44, groupH = 58, top = 6;
+    const H = top + cats.length*groupH + 24;
+    const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Grouped bar chart comparing citywide residents with survey respondents'}, box);
+    const x0 = lab, x1 = W-right, mx = Math.max(...city, ...survey, .1), top_ = Math.ceil(mx*10)/10, sx = v => x0 + (x1-x0)*v/top_;
+    for(let v=0; v<=top_+1e-9; v+=.1){ el('line',{x1:sx(v),x2:sx(v),y1:top,y2:H-22,class:'gridline'},svg); el('text',{x:sx(v),y:H-6,'text-anchor':'middle'},svg).textContent=Math.round(v*100)+'%'; }
+    cats.forEach((c,i)=>{
+      const y = top + i*groupH;
+      const ct = el('text',{x:lab-8,y:y+groupH/2+4,'text-anchor':'end',class:'cat'},svg); wrapText(ct, c, lab-8, narrow?13:30);
+      [[city[i],css('--city'),cityLabel,cityN[i]],[survey[i],css('--survey'),surveyLabel,surveyN[i]]].forEach(([v,col,who,n],j)=>{
+        const g = el('g',{class:'row'},svg), by = y + 8 + j*21, h = 18, w = Math.max(sx(v)-x0, 0);
+        if (w>4) el('path',{d:`M${x0},${by} h${w-4} a4,4 0 0 1 4,4 v${h-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`,class:'bar',fill:col},g);
+        else el('rect',{x:x0,y:by,width:Math.max(w,1.5),height:h,fill:col,class:'bar'},g);
+        el('text',{x:x0+w+6,y:by+13,class:'val'},g).textContent = pct(v,0);
+        el('rect',{x:0,y:by-1,width:W,height:h+2,class:'hit'},g);
+        bindHover(g, tt, ()=>`<b>${c}</b><br>${who}: <b>${pct(v)}</b><br>${n}`);
+      });
+    });
+  }
+
+  function channels(){
+    title.textContent = 'How people file 311 requests: city residents vs. survey respondents';
+    sub.textContent = 'Percent of requests (city, 2024) and percent of respondents who named a channel (survey, Nov.–Dec. 2026).';
+    leg.innerHTML = `<span><i class="sw" style="background:var(--city)"></i>Resident-filed requests, citywide (n=145,566)</span><span><i class="sw" style="background:var(--survey)"></i>Survey respondents who named a channel (n=5)</span>`;
+    cap.innerHTML = `<b>How to read it:</b> City bars show each channel’s share of the 145,566 requests residents filed in 2024; city employees’ requests (52.5% of all) are excluded. Survey bars show the five respondents who chose a channel in question 7; each person is 20%. The city data has no “other” category. <b>Sources:</b> ${SRC}; original survey (n=10).`;
+    const cats = ['Mobile app','Phone call','Website','Other'], cityKeys = ['App (BOS:311)','Phone call','Website',null];
+    const resTot = 145566;
+    const city = cityKeys.map(k=>k?D.resCh[k]:0), sv = cats.map(c=>(D.svCh[c]||0)/D.svChN);
+    grouped(cats, city, sv, cityKeys.map(k=>k?fmt(Math.round(D.resCh[k]*resTot))+' requests':'Not a city category'), cats.map(c=>(D.svCh[c]||0)+' of '+D.svChN+' respondents'), 'Citywide residents', 'Survey');
+    table('g2-table',['Channel','Citywide residents','Survey'], cats.map((c,i)=>[c, cityKeys[i]?pct(city[i]):'—', `${D.svCh[c]||0} (${pct(sv[i],0)})`]));
+  }
+
+  function types(){
+    title.textContent = 'What people report to 311: city residents vs. survey respondents';
+    sub.textContent = 'Percent of resident-filed requests (city, 2024) and percent of all selections by survey respondents who had used 311 (Nov.–Dec. 2026).';
+    leg.innerHTML = `<span><i class="sw" style="background:var(--city)"></i>Resident-filed requests, citywide (n=145,566)</span><span><i class="sw" style="background:var(--survey)"></i>Survey selections (9 picks from 5 respondents)</span>`;
+    cap.innerHTML = `<b>How to read it:</b> City request types were grouped from the <code>reason</code> field to match survey question 8 (see Methods). Survey question 8 allowed several answers, so survey bars are shares of the nine total selections made by five respondents. <b>Sources:</b> ${SRC}; original survey (n=10).`;
+    const cats = ['Trash or street cleaning','Noise or parking','Potholes or street repair','Graffiti','Other'];
+    const svKey = {'Noise or parking':'Noise or parking complaints'};
+    const totalPicks = Object.values(D.svType).reduce((a,b)=>a+b,0);
+    const city = cats.map(c=>D.resType[c]), sv = cats.map(c=>(D.svType[svKey[c]||c]||0)/totalPicks);
+    grouped(cats, city, sv, cats.map(c=>fmt(D.resTypeN[c])+' requests'), cats.map(c=>(D.svType[svKey[c]||c]||0)+' of '+totalPicks+' selections'), 'Citywide residents', 'Survey');
+    table('g2-table',['Request type','Citywide residents','Survey selections'], cats.map((c,i)=>[c, `${fmt(D.resTypeN[c])} (${pct(city[i])})`, `${D.svType[svKey[c]||c]||0} (${pct(sv[i],0)})`]));
+  }
+  const VIEWS = {rank, ch:channels, type:types};
+  let cur = 'rank';
+  function draw(){ clearSvg(); tt.hide(); VIEWS[cur](); }
+  segInit('g2-view', v=>{ cur=v; draw(); });
+  draw();
+  let rt; window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(draw,150); });
+})();
+
+/* ---------------- Graphic 3: awareness ladder ---------------- */
+(function(){
+  const box = document.getElementById('g3'), tt = tipper(box);
+  let grp = 'All respondents';
+  function draw(){
+    box.querySelectorAll('svg').forEach(s=>s.remove()); tt.hide();
+    const f = D.funnel[grp], W = Math.max(320, box.clientWidth), narrow = W<560;
+    const lab = narrow ? 128 : 270, right = 64, rowH = 46, top = 6, H = top + f.steps.length*rowH + 24;
+    const svg = el('svg',{viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':`Bar chart of survey awareness steps for ${grp}`}, box);
+    const x0 = lab, x1 = W-right, sx = v => x0 + (x1-x0)*v;
+    [0,.25,.5,.75,1].forEach(v=>{ el('line',{x1:sx(v),x2:sx(v),y1:top,y2:H-22,class:'gridline'},svg); el('text',{x:sx(v),y:H-6,'text-anchor':'middle'},svg).textContent=(v*100)+'%'; });
+    f.steps.forEach((s,i)=>{
+      const y = top + i*rowH, g = el('g',{class:'row'},svg), v = s.count/f.n, w = sx(v)-x0, h = 26, by = y + (rowH-h)/2;
+      const t = el('text',{x:lab-10,y:by+h/2+4,'text-anchor':'end',class:'cat'},g);
+      wrapText(t, s.label, lab-10, narrow?16:40);
+      const col = i===f.steps.length-1 ? css('--city') : css('--survey');
+      if (w>4) el('path',{d:`M${x0},${by} h${w-4} a4,4 0 0 1 4,4 v${h-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`,class:'bar',fill:col},g);
+      else el('rect',{x:x0,y:by,width:1.5,height:h,fill:col,class:'bar'},g);
+      el('text',{x:sx(v)+6,y:by+h/2+4,class:'val'},g).textContent = `${pct(v,0)} (${s.count})`;
+      el('rect',{x:0,y:y,width:W,height:rowH,class:'hit'},g);
+      bindHover(g, tt, ()=>`<b>${s.label}</b><br>${s.count} of ${f.n} respondents (${pct(v,0)})<br>Group: ${grp}`);
+    });
+    table('g3-table',['Step', 'Respondents', 'Percent'], f.steps.map(s=>[s.label, `${s.count} of ${f.n}`, pct(s.count/f.n,0)]));
+  }
+  segInit('g3-grp', v=>{ grp=v; draw(); });
+  draw();
+  let rt; window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(draw,150); });
+})();
+</script>
+</body>
+</html>

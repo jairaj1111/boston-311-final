@@ -1,0 +1,11 @@
+respondent,neighborhood,tenure,heard,purpose,knew_app,used,channel,used_for,barrier,experience,likely
+R01,Fenway / Kenmore,1 year or more,No,Paying parking tickets only,No,Yes,Phone call,"Graffiti,Noise or parking complaints",I didn't think it would help,Well,Unlikely
+R02,Mission Hill,1 year or more,No,Reporting emergencies,No,Yes,Mobile app,"Noise or parking complaints,Other",I didn't think it would help,Well,Likely
+R03,Roxbury,Less than 1 year,No,Reporting emergencies,No,No,I have not used 311,I have not used 311,I didn't know it existed,I have not used 311,Likely
+R04,Roxbury,1 year or more,No,Reporting emergencies,No,No,I have not used 311,I have not used 311,I haven't had a problem to report,I have not used 311,Unlikely
+R05,Fenway / Kenmore,1 year or more,No,"Reporting non-emergency city problems (potholes, trash, graffiti)",No,No,I have not used 311,I have not used 311,I have used 311,I have not used 311,Very likely
+R06,Mission Hill,Less than 1 year,No,Reporting emergencies,No,No,Other,Other,I didn't know how,I have not used 311,Very likely
+R07,South End,1 year or more,No,Not sure,No,No,I have not used 311,I have not used 311,I didn't know it existed,I have not used 311,Likely
+R08,Mission Hill,1 year or more,Yes,"Reporting non-emergency city problems (potholes, trash, graffiti)",No,No,I have not used 311,I have not used 311,I haven't had a problem to report,I have not used 311,Unlikely
+R09,Mission Hill,1 year or more,Yes,Paying parking tickets only,Yes,No,Other,Trash or street cleaning,I didn't know how,Okay,Unlikely
+R10,Mission Hill,1 year or more,Yes,Reporting emergencies,Yes,No,Website,"Graffiti,Noise or parking complaints,Other",I didn't think it would help,Not well,Very unlikely
